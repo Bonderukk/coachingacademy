@@ -111,11 +111,11 @@ const jsonLd = [
             <Icon name="arrow-right" class="size-4 motion-safe:animate-nudge" />
           </a>
         </div>
-        <!-- drops and squares: one row of two groups from sm up, two rows of three on phones -->
+        <!-- drops and squares: one row of two groups from sm up, two centered rows of three on phones -->
         <div class="mt-12 flex max-w-xl flex-col gap-3 sm:flex-row sm:gap-8">
           {
             badgeGroups.map((g, gi) => (
-              <ul class="grid max-w-64 grid-cols-3 items-center gap-3 sm:max-w-none sm:flex-1" aria-label={g.label}>
+              <ul class="grid w-full max-w-64 grid-cols-3 items-center gap-3 max-sm:mx-auto sm:max-w-none sm:flex-1" aria-label={g.label}>
                 {g.items.map((b, i) => (
                   <li class="motion-safe:animate-fade-up" style={`animation-delay: ${450 + (gi * g.items.length + i) * 90}ms`}>
                     <Image
