@@ -10,10 +10,11 @@ import CtaBanner from '../components/CtaBanner.astro';
 import Icon from '../components/Icon.astro';
 import portrait from '../assets/people/dalibor-hero.jpg';
 import badgeMcc from '../assets/badges/icf-mcc.png';
-import badgeMcs from '../assets/badges/icf-mcs.png';
 import badgeLevel1 from '../assets/badges/icf-level-1.png';
 import badgeLevel2 from '../assets/badges/icf-level-2.png';
-import badgePcic from '../assets/badges/pcic.png';
+import badgeMcsAcc from '../assets/badges/icf-mcs-acc.png';
+import badgeMcsPcc from '../assets/badges/icf-mcs-pcc.png';
+import badgeMcsMcc from '../assets/badges/icf-mcs-mcc.png';
 import iconJednotlivci from '../assets/icons/jednotlivci.png';
 import iconKouci from '../assets/icons/kouci.png';
 import iconFirmy from '../assets/icons/firmy.png';
@@ -23,12 +24,27 @@ import { organization } from '../lib/schema';
 const courses = (await getCollection('vycviky')).sort((a, b) => a.data.order - b.data.order);
 const testimonials = (await getCollection('referencie')).filter((t) => t.data.featured);
 
-const badges = [
-  { src: badgeMcc, alt: 'ICF Master Certified Coach (MCC)' },
-  { src: badgeMcs, alt: 'ICF Mentor Coach Specialization (MCS), úroveň ACC' },
-  { src: badgeLevel1, alt: 'ICF Level 1 – akreditované koučovacie vzdelávanie' },
-  { src: badgeLevel2, alt: 'ICF Level 2 – akreditované koučovacie vzdelávanie' },
-  { src: badgePcic, alt: 'PCIC – Professional Certified Integrative Coach' },
+// Two families, each kept together: the ICF "drop" badges, then the square Mentor Coach Specialization ones.
+// The square PNGs fill their whole canvas while the drops have a margin, so squares get padding to look the same size.
+const badgeGroups = [
+  {
+    label: 'Certifikácia a akreditované výcviky ICF',
+    square: false,
+    items: [
+      { src: badgeMcc, alt: 'ICF Master Certified Coach (MCC)' },
+      { src: badgeLevel1, alt: 'ICF Level 1 – akreditované koučovacie vzdelávanie' },
+      { src: badgeLevel2, alt: 'ICF Level 2 – akreditované koučovacie vzdelávanie' },
+    ],
+  },
+  {
+    label: 'ICF Mentor Coach Specialization',
+    square: true,
+    items: [
+      { src: badgeMcsAcc, alt: 'ICF Mentor Coach Specialization (MCS), úroveň ACC' },
+      { src: badgeMcsPcc, alt: 'ICF Mentor Coach Specialization (MCS), úroveň PCC' },
+      { src: badgeMcsMcc, alt: 'ICF Mentor Coach Specialization (MCS), úroveň MCC' },
+    ],
+  },
 ];
 
 // `count` makes the number count up when it scrolls into view
@@ -95,22 +111,29 @@ const jsonLd = [
             <Icon name="arrow-right" class="size-4 motion-safe:animate-nudge" />
           </a>
         </div>
-        <!-- five equal columns at every width, so the row scales with the column and never wraps -->
-        <ul class="mt-12 grid max-w-xl grid-cols-5 items-center gap-2 sm:gap-5" aria-label="Akreditácie a certifikácie">
+        <!-- drops and squares: one row of two groups from sm up, two rows of three on phones -->
+        <div class="mt-12 flex max-w-xl flex-col gap-3 sm:flex-row sm:gap-8">
           {
-            badges.map((b, i) => (
-              <li class="motion-safe:animate-fade-up" style={`animation-delay: ${450 + i * 90}ms`}>
-                <Image
-                  src={b.src}
-                  alt={b.alt}
-                  width={224}
-                  height={224}
-                  class="aspect-square w-full object-contain transition duration-300 motion-safe:hover:-translate-y-1 motion-safe:hover:-rotate-6"
-                />
-              </li>
+            badgeGroups.map((g, gi) => (
+              <ul class="grid max-w-64 grid-cols-3 items-center gap-3 sm:max-w-none sm:flex-1" aria-label={g.label}>
+                {g.items.map((b, i) => (
+                  <li class="motion-safe:animate-fade-up" style={`animation-delay: ${450 + (gi * g.items.length + i) * 90}ms`}>
+                    <Image
+                      src={b.src}
+                      alt={b.alt}
+                      width={224}
+                      height={224}
+                      class:list={[
+                        'aspect-square w-full object-contain transition duration-300 motion-safe:hover:-translate-y-1 motion-safe:hover:-rotate-6',
+                        g.square && 'p-[9%]',
+                      ]}
+                    />
+                  </li>
+                ))}
+              </ul>
             ))
           }
-        </ul>
+        </div>
       </div>
 
       <div class="relative mx-auto w-full max-w-md motion-safe:animate-fade-in motion-safe:[animation-delay:150ms] lg:max-w-none">

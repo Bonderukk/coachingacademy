@@ -7,10 +7,12 @@ import TestimonialCard from '../components/TestimonialCard.astro';
 import CtaBanner from '../components/CtaBanner.astro';
 import portrait from '../assets/people/dalibor.jpg';
 import badgeMcc from '../assets/badges/icf-mcc.png';
-import badgeMcs from '../assets/badges/icf-mcs.png';
 import badgeMember from '../assets/badges/icf-member.png';
 import badgeLevel1 from '../assets/badges/icf-level-1.png';
 import badgeLevel2 from '../assets/badges/icf-level-2.png';
+import badgeMcsAcc from '../assets/badges/icf-mcs-acc.png';
+import badgeMcsPcc from '../assets/badges/icf-mcs-pcc.png';
+import badgeMcsMcc from '../assets/badges/icf-mcs-mcc.png';
 import { breadcrumbs, dalibor } from '../lib/schema';
 
 const testimonials = await getCollection('referencie');
@@ -23,12 +25,27 @@ const highlights = [
   { title: 'Psychológ', text: 'Člen Slovenskej komory psychológov, absolvent psychoterapeutického výcviku' },
 ];
 
-const badges = [
-  { src: badgeMcc, alt: 'ICF Master Certified Coach' },
-  { src: badgeMcs, alt: 'ICF Mentor Coach Specialization (MCS), úroveň ACC' },
-  { src: badgeMember, alt: 'Člen International Coaching Federation' },
-  { src: badgeLevel1, alt: 'ICF Level 1 akreditované vzdelávanie' },
-  { src: badgeLevel2, alt: 'ICF Level 2 akreditované vzdelávanie' },
+// one row of ICF "drop" badges, one row of square Mentor Coach Specialization badges (padded to match the drops)
+const badgeGroups = [
+  {
+    label: 'Certifikácia a členstvo ICF',
+    square: false,
+    items: [
+      { src: badgeMcc, alt: 'ICF Master Certified Coach' },
+      { src: badgeMember, alt: 'Člen International Coaching Federation' },
+      { src: badgeLevel1, alt: 'ICF Level 1 akreditované vzdelávanie' },
+      { src: badgeLevel2, alt: 'ICF Level 2 akreditované vzdelávanie' },
+    ],
+  },
+  {
+    label: 'ICF Mentor Coach Specialization',
+    square: true,
+    items: [
+      { src: badgeMcsAcc, alt: 'ICF Mentor Coach Specialization (MCS), úroveň ACC' },
+      { src: badgeMcsPcc, alt: 'ICF Mentor Coach Specialization (MCS), úroveň PCC' },
+      { src: badgeMcsMcc, alt: 'ICF Mentor Coach Specialization (MCS), úroveň MCC' },
+    ],
+  },
 ];
 ---
 
@@ -103,9 +120,19 @@ const badges = [
             </div>
           ))
         }
-        <ul class="flex flex-wrap gap-3 pt-2">
-          {badges.map((b) => <li><Image src={b.src} alt={b.alt} width={128} height={128} class="size-16 object-contain" /></li>)}
-        </ul>
+        <div class="space-y-3 pt-2">
+          {
+            badgeGroups.map((g) => (
+              <ul class="flex flex-wrap gap-3" aria-label={g.label}>
+                {g.items.map((b) => (
+                  <li>
+                    <Image src={b.src} alt={b.alt} width={128} height={128} class:list={['size-16 object-contain', g.square && 'p-1.5']} />
+                  </li>
+                ))}
+              </ul>
+            ))
+          }
+        </div>
       </aside>
     </div>
   </section>
