@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 import { site } from '../config/site';
 import { cleanPath, url } from '../lib/url';
 
@@ -77,6 +78,7 @@ const hideFromSearch = noindex || import.meta.env.PUBLIC_NOINDEX === 'true';
       <slot />
     </main>
     <Footer />
+    {site.tracking && <CookieConsent />}
     <script src="../scripts/motion.ts"></script>
   </body>
 </html>

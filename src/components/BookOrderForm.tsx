@@ -1,6 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
 import type { DeliveryOption, OrderProduct } from '../lib/catalog';
 import { url } from '../lib/url';
+import { track } from '../lib/track';
 import { input, label } from './formStyles';
 
 interface Props {
@@ -78,6 +79,7 @@ export default function BookOrderForm({ endpoint, email, products, delivery, not
       setSentTo(String(data.get('email') ?? ''));
       form.reset();
       setStatus('sent');
+      track('objednavka_odoslana', { kniha: item.name, pocet: count, value: total, currency: 'EUR' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setStatus('error');

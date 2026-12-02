@@ -90,6 +90,14 @@ const social = [
         <li><a href={url('/gdpr')} class="inline-block py-1 hover:text-white">Ochrana osobných údajov</a></li>
         <li><a href={url('/vop')} class="inline-block py-1 hover:text-white">Obchodné podmienky</a></li>
         <li><a href={url('/zrusenie-objednavky')} class="inline-block py-1 hover:text-white">Odstúpiť od zmluvy</a></li>
+        {
+          site.tracking && (
+            <li>
+              <!-- reopens the cookie banner (src/scripts/consent.ts) -->
+              <button type="button" data-cookie-settings class="inline-block cursor-pointer py-1 hover:text-white">Nastavenia cookies</button>
+            </li>
+          )
+        }
       </ul>
     </div>
   </div>

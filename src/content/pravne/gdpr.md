@@ -138,22 +138,29 @@ O Vašej požiadavke budeme tiež informovať ostatné strany, ktorým sme Vaše
 
 V prípade podozrenia máte právo na začatie konania podľa § 100 zákona 18/2018 Z.z. o ochrane osobných údajov, prostredníctvom [dataprotection.gov.sk](https://dataprotection.gov.sk/uoou/).
 
-### Cookies a služby tretích strán
+### Cookies
 
 Cookie je malý textový súbor, ktorý si webová stránka ukladá vo Vašom počítači alebo mobilnom zariadení.
 
-Naša webová stránka [www.coachingacademy.sk](https://coachingacademy.sk) neukladá žiadne cookies. Nepoužívame analytické ani reklamné nástroje (napríklad Google Analytics) a návštevníkov nesledujeme. Písma a obrázky načítavame z vlastnej domény.
+Analytické a marketingové cookies používame **len s Vaším súhlasom** (§ 109 ods. 8 zákona č. 452/2021 Z. z. o elektronických komunikáciách a čl. 6 ods. 1 písm. a) GDPR). Súhlas udelíte alebo odmietnete v lište „Cookies“ pri prvej návšteve. Kedykoľvek ho môžete zmeniť alebo odvolať cez odkaz „Nastavenia cookies“ v pätičke stránky. Bez súhlasu sa tieto nástroje vôbec nenačítajú.
 
-Na stránke sa stretnete s týmito službami tretích strán:
+· Google Analytics 4 – meranie návštevnosti: ktoré stránky sa čítajú, odkiaľ návštevníci prichádzajú a z akého zariadenia. Cookies `_ga` a `_ga_*`, platnosť do 2 rokov.
+
+· Google Ads – meranie účinnosti našej reklamy, napríklad či návštevník po kliknutí na reklamu odoslal správu alebo objednávku. Cookies `_gcl_*`, platnosť do 90 dní.
+
+Obe služby prevádzkuje spoločnosť Google Ireland Limited a načítavame ich cez službu Google Tag Manager. Google môže údaje spracúvať aj v USA. Prenos sa riadi rámcom EU-US Data Privacy Framework.
+
+Vašu voľbu si web pamätá v úložisku prehliadača (localStorage) 12 mesiacov, aby sme sa nemuseli pýtať pri každej návšteve. Toto uloženie je nevyhnutné a nevyžaduje súhlas. Písma a obrázky načítavame z vlastnej domény.
+
+### Služby tretích strán
+
+Na stránke sa stretnete aj s týmito službami tretích strán:
 
 · Prevádzka webu – stránka je umiestnená na službe GitHub Pages spoločnosti GitHub, Inc. (USA). Pri každej návšteve GitHub technicky spracúva IP adresu návštevníka v prevádzkových záznamoch, aby stránku doručil a chránil službu pred zneužitím. Prenos údajov do USA sa riadi zárukami podľa GDPR.
 
 · Prehrávač Spotify na stránke Podcast – načíta sa až po Vašom kliknutí. Spoločnosť Spotify AB potom môže ukladať vlastné cookies a spracúvať údaje podľa svojich zásad.
 
 · Prihlášky na výcviky – vypĺňate ich vo formulári Google (Google Ireland Limited), kde sa údaje z prihlášky pre nás uchovávajú. Google ich spracúva podľa svojich zásad.
-
-Ak v budúcnosti začneme používať cookies, ktoré nie sú nevyhnutné, vopred si od Vás vyžiadame súhlas.
-
 ### Kontaktné údaje
 
 Ak sa domnievate, že spracovávame Vaše údaje nespravodlivo alebo nezákonne, môžete sa sťažovať na Dozorný orgán, ktorým je Úrad na ochranu osobných údajov (ÚOOÚ). Ďalšie informácie o Dozornom orgáne Slovenskej republiky a postupe podávania sťažností nájdete [dataprotection.gov.sk](https://dataprotection.gov.sk/uoou/).

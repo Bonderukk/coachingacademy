@@ -1,5 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { url } from '../lib/url';
+import { track } from '../lib/track';
 import { input, label } from './formStyles';
 
 interface Props {
@@ -48,6 +49,7 @@ export default function ContactForm({ endpoint, email, variant = 'contact', topi
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
       setStatus('sent');
+      if (!isWithdrawal) track('kontakt_odoslany', { tema: topic || 'bez témy' });
     } catch {
       setStatus('error');
     }
