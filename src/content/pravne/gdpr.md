@@ -142,15 +142,17 @@ V prípade podozrenia máte právo na začatie konania podľa § 100 zákona 18/
 
 Cookie je malý textový súbor, ktorý si webová stránka ukladá vo Vašom počítači alebo mobilnom zariadení.
 
-Analytické a marketingové cookies používame **len s Vaším súhlasom** (§ 109 ods. 8 zákona č. 452/2021 Z. z. o elektronických komunikáciách a čl. 6 ods. 1 písm. a) GDPR). Súhlas udelíte alebo odmietnete v lište „Cookies“ pri prvej návšteve. Kedykoľvek ho môžete zmeniť alebo odvolať cez odkaz „Nastavenia cookies“ v pätičke stránky. Bez súhlasu sa tieto nástroje vôbec nenačítajú.
+Štatistické a marketingové cookies ukladáme **len s Vaším súhlasom** (§ 109 ods. 8 zákona č. 452/2021 Z. z. o elektronických komunikáciách a čl. 6 ods. 1 písm. a) GDPR). Súhlas udelíte, odmietnete alebo nastavíte po kategóriách v okne s cookies pri prvej návšteve. Kedykoľvek ho môžete zmeniť alebo odvolať cez odkaz „Nastavenia cookies“ v pätičke stránky.
 
-· Google Analytics 4 – meranie návštevnosti: ktoré stránky sa čítajú, odkiaľ návštevníci prichádzajú a z akého zariadenia. Cookies `_ga` a `_ga_*`, platnosť do 2 rokov.
+· Štatistické cookies – Google Analytics 4: meranie návštevnosti, teda ktoré stránky sa čítajú, odkiaľ návštevníci prichádzajú a z akého zariadenia. Cookies `_ga` a `_ga_*`, platnosť do 2 rokov.
 
-· Google Ads – meranie účinnosti našej reklamy, napríklad či návštevník po kliknutí na reklamu odoslal správu alebo objednávku. Cookies `_gcl_*`, platnosť do 90 dní.
+· Marketingové cookies – Google Ads: meranie účinnosti našej reklamy, napríklad či návštevník po kliknutí na reklamu odoslal správu alebo prihlášku. Cookies `_gcl_*`, platnosť do 90 dní.
 
 Obe služby prevádzkuje spoločnosť Google Ireland Limited a načítavame ich cez službu Google Tag Manager. Google môže údaje spracúvať aj v USA. Prenos sa riadi rámcom EU-US Data Privacy Framework.
 
-Vašu voľbu si web pamätá v úložisku prehliadača (localStorage) 12 mesiacov, aby sme sa nemuseli pýtať pri každej návšteve. Toto uloženie je nevyhnutné a nevyžaduje súhlas. Písma a obrázky načítavame z vlastnej domény.
+**Meranie bez cookies.** Nástroje Google sa načítajú pri každej návšteve v režime Google Consent Mode. Kým súhlas neudelíte, alebo ak ho odmietnete, neukladajú ani nečítajú žiadne cookies. Googlu odošlú len obmedzené údaje bez trvalého identifikátora: čas návštevy, typ a jazyk prehliadača, rozlíšenie obrazovky, adresu a názov navštívenej stránky, odkazujúcu stránku, stav súhlasu a informáciu, či ste prišli z reklamy. Ak ste prišli z reklamy, adresa stránky môže obsahovať označenie daného kliknutia. Náhodné číslo, ktoré sa pri tom vytvorí, platí len pre jedno načítanie stránky a nikam sa neukladá. Google z týchto údajov štatisticky odhaduje návštevnosť a účinnosť reklamy. Pri prenose sa technicky spracúva aj IP adresa. Google uvádza, že ju pri tomto meraní neukladá v úplnom tvare. Právnym základom je náš oprávnený záujem na základnej štatistike návštevnosti a na vyhodnotení reklamy (čl. 6 ods. 1 písm. f) GDPR).
+
+**Správa súhlasu.** Okno so súhlasom zabezpečuje služba Cookiebot spoločnosti Usercentrics A/S (Dánsko). Vašu voľbu si pamätá v nevyhnutnej cookie `CookieConsent` s platnosťou najviac 12 mesiacov. Ako doklad o súhlase uchováva anonymizovaný záznam: čas, skrátenú IP adresu, typ prehliadača, adresu stránky a zvolené kategórie. Toto spracúvanie je nevyhnutné a nevyžaduje súhlas. Písma a obrázky načítavame z vlastnej domény.
 
 ### Služby tretích strán
 

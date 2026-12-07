@@ -1,0 +1,37 @@
+---
+// Goes first in <head>: Google Consent Mode v2 (advanced) + Cookiebot + Google Tag Manager.
+// Order matters: the consent default must be set before gtm.js runs. Google's tags then load for every
+// visitor but use no cookies until Cookiebot reports the visitor's choice (it calls gtag('consent', 'update')).
+import { site } from '../config/site';
+---
+
+<script is:inline data-cookieconsent="ignore">
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    functionality_storage: 'denied',
+    personalization_storage: 'denied',
+    security_storage: 'granted',
+    wait_for_update: 500,
+  });
+  // Without marketing consent, ad click ids are left out of what Google Ads tags send.
+  gtag('set', 'ads_data_redaction', true);
+</script>
+<!-- Manual blocking mode: every tracker here is a Google tag inside GTM, and those follow Consent Mode on their own. -->
+<script is:inline id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid={site.cookiebotId} data-culture="SK" type="text/javascript" async
+></script>
+<script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${site.gtmId}`}></script>
+<script is:inline>
+  gtag('js', new Date());
+</script>
+
+<script>
+  import { initConsent } from '../scripts/consent';
+  initConsent();
+</script>

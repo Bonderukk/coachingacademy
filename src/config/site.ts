@@ -27,8 +27,11 @@ export const site = {
   },
   // Contact / signup forms post here (Formspree, Web3Forms, ...). Without it, forms fall back to e-mail.
   formEndpoint: import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined,
-  // Google Tag Manager container (Google Analytics 4 + Google Ads). Loads only after cookie consent.
+  // Google Tag Manager container (Google Analytics 4 + Google Ads). Loads on every page with consent
+  // denied by default (advanced Consent Mode v2); Cookiebot grants what the visitor allows.
   gtmId: 'GTM-KMJD34R6',
+  // Cookiebot domain group (the consent banner; admin at cookiebot.com). Public, it is in the page source.
+  cookiebotId: 'afb9a4e0-dbb4-4f7a-b21c-ba4cc5dc79eb',
   // Analytics only on the live site: not in `astro dev` and not on preview deploys (PUBLIC_NOINDEX)
   tracking: import.meta.env.PROD && import.meta.env.PUBLIC_NOINDEX !== 'true',
 } as const;
