@@ -23,19 +23,20 @@ priceFrom: 2690
 lecturers:
   - Helena Bednařík Ballová
   - Dalibor Bednařík
+startDate: 2027-04-04
 schedules:
-  - title: Beh máj – december 2026
+  - title: Beh apríl – november 2027
     items:
       - name: Modul I.
-        date: 28. máj a 17. jún 2026 (9:30 – 17:00), 29. júl 2026 online (19:00 – 20:30)
+        date: 4. apríl a 12. máj 2027 (9:30 – 17:00)
       - name: Modul II.
-        date: 15. – 16. september 2026 (9:30 – 17:00)
+        date: 15. – 16. jún 2027 (9:30 – 17:00), 29. júl 2027 online (18:00 – 20:00)
       - name: Modul III.
-        date: 7. október 2026 online (18:00 – 21:00), 13. – 14. október 2026 (9:30 – 17:00)
+        date: 26. august 2027 online (18:00 – 20:00), 7. – 8. september 2027 (9:30 – 17:00)
       - name: Modul IV.
-        date: 4. november 2026 online (18:00 – 21:00), 10. – 11. november 2026 (9:30 – 17:00)
+        date: 29. september 2027 online (18:00 – 20:00), 5. – 6. október 2027 (9:30 – 17:00)
       - name: Modul V.
-        date: 2. december 2026 online (18:00 – 21:00), 8. – 9. december 2026 (9:30 – 17:00)
+        date: 3. november 2027 online (18:00 – 20:00), 9. – 10. november 2027 (9:30 – 17:00)
 ---
 
 ## O kurze
