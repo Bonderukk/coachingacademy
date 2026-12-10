@@ -94,6 +94,19 @@ Pri objednávke knihy cez objednávkový formulár spracúvame Vaše meno a prie
 
 Správy z kontaktného formulára a z formulára na odstúpenie od zmluvy na webe neukladáme. Prídu nám iba e-mailom.
 
+### Rezervácia termínu koučingu cez webovú stránku
+
+Pri rezervácii termínu koučingu cez rezervačný formulár spracúvame Vaše meno a priezvisko, e-mailovú adresu, telefónne číslo, vybraný termín a formu stretnutia (osobne alebo online) a prípadnú poznámku. Bez týchto údajov nie je možné termín rezervovať. Do poznámky prosím neuvádzajte citlivé údaje, napríklad o zdravotnom stave.
+
+| Účel | Právny základ podľa GDPR |
+| --- | --- |
+| Rezervácia termínu, jeho potvrdenie a komunikácia o stretnutí | Opatrenia pred uzavretím zmluvy a plnenie zmluvy podľa čl. 6 ods. 1 písm. b) |
+| Ochrana formulára pred zneužitím (obmedzenie počtu odoslaní a počtu rezervácií) | Oprávnený záujem podľa čl. 6 ods. 1 písm. f) |
+
+Rezervácia sa uloží do našej evidencie na serveroch spoločnosti Websupport s. r. o. na Slovensku a zároveň nám príde e-mailom. Vám pošleme potvrdenie na e-mailovú adresu, ktorú ste uviedli. Osobné údaje sú v evidencii uložené v zašifrovanej podobe a prístup k nim má len prevádzkovateľ po prihlásení menom a heslom cez zabezpečené pripojenie. Aby jedna osoba nemohla obsadiť všetky termíny, ukladáme k rezervácii aj jednosmerný odtlačok e-mailovej adresy.
+
+Osobné údaje z rezervácie uchovávame 12 mesiacov po termíne stretnutia. Potom ich automaticky vymažeme a v evidencii zostane len anonymný záznam o termíne. Pri zrušení rezervácie ich z evidencie vymažeme ihneď. Rovnaká lehota platí pre e-mailové kópie rezervácií. Ak požiadate o výmaz skôr, údaje vymažeme.
+
 ### Ako môžete zmeniť, aktualizovať alebo odstrániť svoje osobné údaje?
 
 Svoje osobné údaje môžete kedykoľvek zmeniť alebo aktualizovať na základe žiadosti odoslanej našej spoločnosti písomne alebo emailom. Zároveň máte právo kedykoľvek odvolať svoj súhlas so spracovaním Vašich osobných údajov formou žiadosti odoslanej našej spoločnosti písomne alebo emailom. Na Vašu žiadosť budú osobné údaje z databázy vymazané a spoločnosť Coaching Academy s. r. o. ich nebude ďalej spracovávať.

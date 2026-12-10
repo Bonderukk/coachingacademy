@@ -1,0 +1,50 @@
+---
+// Booking of a coaching session. Dad publishes free slots in the administration (server/admin → Termíny),
+// the visitor picks one here, and server/form.php stores the booking and e-mails both sides.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import BookingForm from '../components/BookingForm';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { breadcrumbs } from '../lib/schema';
+---
+
+<BaseLayout
+  title="Rezervácia termínu koučingu"
+  description="Rezervujte si termín individuálneho koučingu s MCC koučom Daliborom Bednaříkom, osobne v Bratislave alebo online. Potvrdenie vám príde e-mailom."
+  jsonLd={breadcrumbs([{ name: 'Služby', path: '/sluzby' }, { name: 'Rezervácia termínu', path: '/rezervacia' }])}
+>
+  <PageHero
+    eyebrow="Individuálny koučing"
+    title="Rezervácia termínu"
+    lead="Vyberte si voľný termín koučingu a vyplňte kontaktné údaje. Potvrdenie vám príde e-mailom."
+    breadcrumbs={[{ label: 'Služby', href: '/sluzby' }, { label: 'Rezervácia termínu' }]}
+  />
+
+  <section class="section">
+    <div class="container-page grid grid-cols-1 gap-14 lg:grid-cols-[1fr_340px]">
+      <div>
+        <BookingForm client:load endpoint={site.formEndpoint} email={site.email} phone={site.phone} />
+      </div>
+
+      <aside class="space-y-4" aria-label="Ako prebieha rezervácia">
+        <div class="card p-6">
+          <h2 class="font-serif text-xl font-semibold">Ako to prebieha</h2>
+          <ol class="mt-4 space-y-3 text-[15px] text-muted">
+            <li class="flex gap-3"><span class="font-semibold text-brand-900">1.</span>Vyberiete si voľný termín a vyplníte kontaktné údaje.</li>
+            <li class="flex gap-3"><span class="font-semibold text-brand-900">2.</span>Potvrdenie rezervácie vám hneď príde e-mailom.</li>
+            <li class="flex gap-3"><span class="font-semibold text-brand-900">3.</span>Ak termín potrebujete zmeniť alebo zrušiť, stačí na potvrdenie odpovedať.</li>
+          </ol>
+        </div>
+        <div class="card flex items-start gap-4 p-6">
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-900"><Icon name="mail" /></span>
+          <p class="text-[15px] text-muted">
+            Nenašli ste vhodný termín, alebo hľadáte koučing pre firmu či tím? Napíšte na{' '}
+            <a href={`mailto:${site.email}`} class="font-semibold text-brand-900 underline">{site.email}</a> alebo zavolajte na{' '}
+            <a href={`tel:${site.phone.replace(/\s/g, '')}`} class="font-semibold whitespace-nowrap text-brand-900 underline">{site.phone}</a>.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

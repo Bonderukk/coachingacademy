@@ -51,6 +51,8 @@ const sluzby = defineCollection({
       // CSS object-position for cropped previews, e.g. 'top' so a face isn't cut off on the 3:2 service card
       imagePosition: z.string().default('center'),
       cta: z.string().default('Mám záujem'),
+      // Sessions of this service can be booked online: the page gets a "Rezervovať termín" button to /rezervacia.
+      booking: z.boolean().default(false),
     }),
 });
 

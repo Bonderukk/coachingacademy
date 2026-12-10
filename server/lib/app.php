@@ -1,6 +1,7 @@
 <?php
 /**
- * Shared code for form.php and admin/index.php: settings, database, encryption, e-mail, price list, orders.
+ * Shared code for form.php, slots.php and admin/: settings, database, encryption, e-mail, price list, orders
+ * and coaching sessions.
  *
  * It only defines functions. The entry scripts define CA_APP before including it; opened directly it does nothing.
  * Written for PHP 7.4+ (no PHP 8-only syntax), because the hosting's PHP version can change.
@@ -50,6 +51,21 @@ function ca_config(): array
             // Personal data in an order is erased this many months after it was shipped / cancelled.
             'retention_months' => 36,
             'retention_cancelled_months' => 6,
+
+            // ---- Coaching sessions booked on the website (slots.php, form.php `_form=booking`, admin "Termíny") ----
+            // A free slot can be booked until this many hours before it starts.
+            'booking_min_hours' => 24,
+            // How many upcoming sessions one e-mail address may hold at a time (a brake against filling the calendar).
+            'booking_max_per_email' => 3,
+            // Shown to the client on the website and in the confirmation e-mail, by the form of the session.
+            'booking_info' => [
+                'osobne' => 'Osobne v Bratislave. Presné miesto stretnutia vám potvrdíme e-mailom.',
+                'online' => 'Online. Odkaz na pripojenie vám pošleme e-mailom pred stretnutím.',
+            ],
+            // Sender name on e-mails that go to visitors (booking confirmations and cancellations).
+            'mail_from_name_public' => 'Coaching Academy',
+            // Personal data in a booking is erased this many months after the session.
+            'retention_booking_months' => 12,
         ];
         // Preferred place is one level above the web root; next to form.php works too.
         foreach ([dirname(__DIR__, 2), dirname(__DIR__)] as $dir) {
@@ -61,6 +77,30 @@ function ca_config(): array
         }
     }
     return $config;
+}
+
+// ---- Who may call us ---------------------------------------------------------------------------
+
+/** Pages whose scripts may call form.php and slots.php (the live site, the GitHub Pages preview, local development). */
+const CA_ALLOWED_ORIGINS = [
+    'https://coachingacademy.sk',
+    'https://www.coachingacademy.sk',
+    'https://bonderukk.github.io',
+    'http://localhost:4321',
+];
+
+/** Sends the CORS headers when the request comes from one of our pages, and says whether it does. */
+function ca_cors(string $methods): bool
+{
+    $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+    if (!in_array($origin, CA_ALLOWED_ORIGINS, true)) {
+        return false;
+    }
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Vary: Origin');
+    header('Access-Control-Allow-Methods: ' . $methods);
+    header('Access-Control-Allow-Headers: Accept, Content-Type');
+    return true;
 }
 
 // ---- Small helpers -----------------------------------------------------------------------------
@@ -144,7 +184,12 @@ function ca_encrypt(array $data): string
     }
     $iv = random_bytes(12);
     $tag = '';
-    $cipher = openssl_encrypt((string) json_encode($data, JSON_UNESCAPED_UNICODE), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+    // A stray non-UTF-8 byte in a field becomes "\u{FFFD}" instead of making json_encode() fail and the whole record come out empty.
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json === false) {
+        throw new RuntimeException('customer data cannot be encoded');
+    }
+    $cipher = openssl_encrypt($json, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
     if ($cipher === false) {
         throw new RuntimeException('encryption failed');
     }
@@ -203,8 +248,8 @@ function ca_db(): ?PDO
     return $pdo;
 }
 
-/** Database layout version. 2 added ca_orders.delivery. */
-const CA_SCHEMA_VERSION = 2;
+/** Database layout version. 2 added ca_orders.delivery, 3 added ca_slots (coaching sessions). */
+const CA_SCHEMA_VERSION = 3;
 
 /** Creates the tables on first use and upgrades older layouts. */
 function ca_schema(PDO $pdo): void
@@ -218,8 +263,9 @@ function ca_schema(PDO $pdo): void
     if ($version >= CA_SCHEMA_VERSION) {
         return;
     }
+    $tail = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
     if ($version >= 1) {
-        // 1 → 2: how the order is delivered (post, personal pickup, PDF by e-mail).
+        // 1 → 2: how the order is delivered (post, personal pickup, PDF by e-mail). Layout 2 already has the column.
         if (!$pdo->query("SHOW COLUMNS FROM ca_orders LIKE 'delivery'")->fetch()) {
             try {
                 $pdo->exec('ALTER TABLE ca_orders ADD COLUMN delivery VARCHAR(60) NULL AFTER digital');
@@ -230,10 +276,32 @@ function ca_schema(PDO $pdo): void
                 }
             }
         }
-        $pdo->exec("UPDATE ca_meta SET v = '" . CA_SCHEMA_VERSION . "' WHERE k = 'schema'");
-        return;
+    } else {
+        ca_schema_base($pdo, $tail);
     }
-    $tail = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    // 2 → 3: coaching sessions. A row is a slot Dad offers; booking it fills in `booked_at` and the encrypted
+    // `client` (name, e-mail, phone, note). `email_hash` counts a person's bookings without decrypting anything.
+    // All times are UTC, like everywhere else in the database.
+    $pdo->exec('CREATE TABLE IF NOT EXISTS ca_slots (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        starts_at DATETIME NOT NULL,
+        minutes SMALLINT UNSIGNED NOT NULL,
+        mode VARCHAR(10) NOT NULL,
+        created_at DATETIME NOT NULL,
+        booked_at DATETIME NULL,
+        booked_mode VARCHAR(10) NULL,
+        client TEXT NULL,
+        email_hash CHAR(32) NULL,
+        anonymized_at DATETIME NULL,
+        UNIQUE KEY uniq_start (starts_at),
+        KEY idx_email (email_hash)
+    )' . $tail);
+    $pdo->exec("INSERT INTO ca_meta (k, v) VALUES ('schema', '" . CA_SCHEMA_VERSION . "') ON DUPLICATE KEY UPDATE v = VALUES(v)");
+}
+
+/** The tables of the first layout: settings, orders, activity log, throttling. */
+function ca_schema_base(PDO $pdo, string $tail): void
+{
     $pdo->exec('CREATE TABLE IF NOT EXISTS ca_meta (
         k VARCHAR(40) NOT NULL PRIMARY KEY,
         v VARCHAR(255) NOT NULL
@@ -276,7 +344,6 @@ function ca_schema(PDO $pdo): void
         at INT UNSIGNED NOT NULL,
         KEY idx_lookup (bucket, ip_hash, at)
     )' . $tail);
-    $pdo->exec("INSERT INTO ca_meta (k, v) VALUES ('schema', '" . CA_SCHEMA_VERSION . "') ON DUPLICATE KEY UPDATE v = VALUES(v)");
 }
 
 /** Adds a line to the activity log. `$detail` must never contain customer data. */
@@ -301,7 +368,8 @@ function ca_throttle_hit(PDO $pdo, string $bucket): void
 
 /**
  * Storage limitation (GDPR art. 5): once a day, erases the personal data of orders that were shipped or
- * cancelled longer ago than the settings allow, and drops old throttle and sign-in records.
+ * cancelled, and of coaching sessions that took place, longer ago than the settings allow, and drops unused
+ * past slots and old throttle and sign-in records.
  */
 function ca_retention(PDO $pdo): void
 {
@@ -325,6 +393,14 @@ function ca_retention(PDO $pdo): void
             ca_order_anonymize($pdo, (int) $id, 'automaticky');
         }
     }
+    $months = max(1, (int) $config['retention_booking_months']);
+    $old = $pdo->prepare('SELECT id FROM ca_slots WHERE booked_at IS NOT NULL AND anonymized_at IS NULL AND starts_at < ?');
+    $old->execute([gmdate('Y-m-d H:i:s', (int) strtotime("-$months months"))]);
+    foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        ca_slot_anonymize($pdo, (int) $id, 'automaticky');
+    }
+    // Slots nobody booked say nothing once they have passed.
+    $pdo->prepare('DELETE FROM ca_slots WHERE booked_at IS NULL AND starts_at < ?')->execute([gmdate('Y-m-d H:i:s', time() - 86400)]);
     $pdo->prepare('DELETE FROM ca_throttle WHERE at < ?')->execute([time() - 86400]);
     $pdo->prepare("DELETE FROM ca_events WHERE action LIKE 'admin.%' AND at < ?")->execute([gmdate('Y-m-d H:i:s', (int) strtotime('-12 months'))]);
 }
@@ -363,6 +439,138 @@ function ca_order_anonymize(PDO $pdo, int $id, string $actor): void
 {
     $pdo->prepare('UPDATE ca_orders SET customer = NULL, anonymized_at = ? WHERE id = ? AND anonymized_at IS NULL')->execute([ca_now(), $id]);
     ca_event($pdo, $actor, 'order.anonymized', $id);
+}
+
+// ---- Coaching sessions: free slots and their bookings ------------------------------------------
+
+/** How a session can take place. A slot offers one form, or leaves the choice to the client ("both"). */
+const CA_SLOT_MODES = ['both' => 'Osobne alebo online', 'osobne' => 'Osobne', 'online' => 'Online'];
+
+/** A stored UTC time moved by some minutes, again as stored. */
+function ca_utc_plus(string $utc, int $minutes): string
+{
+    return gmdate('Y-m-d H:i:s', (int) strtotime($utc . ' UTC') + $minutes * 60);
+}
+
+/** "utorok 12. 1. 2027, 10:00 – 11:00" in Slovak local time, from a stored UTC start and the length in minutes. */
+function ca_slot_when(string $startsUtc, int $minutes = 0): string
+{
+    $days = ['nedeľa', 'pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota'];
+    $text = $days[(int) ca_local($startsUtc, 'w')] . ' ' . ca_local($startsUtc, 'j. n. Y, H:i');
+    return $minutes > 0 ? $text . ' – ' . ca_local(ca_utc_plus($startsUtc, $minutes), 'H:i') : $text;
+}
+
+/** The earliest start (UTC) that can still be booked right now. */
+function ca_slot_deadline(): string
+{
+    return gmdate('Y-m-d H:i:s', time() + max(0, (int) ca_config()['booking_min_hours']) * 3600);
+}
+
+/** Free slots a visitor can book, soonest first, in the shape slots.php publishes. Never contains client data. */
+function ca_slots_free(PDO $pdo): array
+{
+    $query = $pdo->prepare('SELECT id, starts_at, minutes, mode FROM ca_slots WHERE booked_at IS NULL AND starts_at > ? ORDER BY starts_at LIMIT 300');
+    $query->execute([ca_slot_deadline()]);
+    return array_map(function (array $row) {
+        $end = ca_utc_plus($row['starts_at'], (int) $row['minutes']);
+        return [
+            'id' => (int) $row['id'],
+            // Slovak local date and times for display…
+            'date' => ca_local($row['starts_at'], 'Y-m-d'),
+            'time' => ca_local($row['starts_at'], 'H:i'),
+            'end' => ca_local($end, 'H:i'),
+            'minutes' => (int) $row['minutes'],
+            'mode' => isset(CA_SLOT_MODES[$row['mode']]) ? $row['mode'] : 'both',
+            // …and UTC stamps for the "add to calendar" file.
+            'utc' => gmdate('Ymd\THis\Z', (int) strtotime($row['starts_at'] . ' UTC')),
+            'utcEnd' => gmdate('Ymd\THis\Z', (int) strtotime($end . ' UTC')),
+        ];
+    }, $query->fetchAll());
+}
+
+/** One slot with its numbers as numbers and the client decrypted ([] when free or erased), or null. */
+function ca_slot_load(PDO $pdo, $id): ?array
+{
+    $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($id === false) {
+        return null;
+    }
+    $query = $pdo->prepare('SELECT * FROM ca_slots WHERE id = ?');
+    $query->execute([$id]);
+    $row = $query->fetch();
+    return $row ? ca_slot_hydrate($row) : null;
+}
+
+function ca_slot_hydrate(array $row): array
+{
+    $row['id'] = (int) $row['id'];
+    $row['minutes'] = (int) $row['minutes'];
+    $row['client'] = ca_decrypt($row['client']) ?? [];
+    return $row;
+}
+
+/** Keyed hash of an e-mail address, so the address itself is stored only inside the encrypted client data. */
+function ca_email_hash(string $email): string
+{
+    return substr(hash_hmac('sha256', mb_strtolower(trim($email)), ca_key() ?? 'ca-no-key'), 0, 32);
+}
+
+/** How many upcoming sessions are booked with this e-mail address. */
+function ca_slot_count_for(PDO $pdo, string $email): int
+{
+    $query = $pdo->prepare('SELECT COUNT(*) FROM ca_slots WHERE email_hash = ? AND starts_at > ?');
+    $query->execute([ca_email_hash($email), ca_now()]);
+    return (int) $query->fetchColumn();
+}
+
+/**
+ * Books a free slot. Returns false when it is no longer on offer (somebody else was faster, it was removed,
+ * or it starts too soon). A single UPDATE decides, so two visitors can never get the same slot.
+ *
+ * @param string $mode   'osobne' or 'online'
+ * @param array  $client name, email, phone, note (stored encrypted)
+ */
+function ca_slot_book(PDO $pdo, int $id, string $mode, array $client): bool
+{
+    $update = $pdo->prepare('UPDATE ca_slots SET booked_at = ?, booked_mode = ?, client = ?, email_hash = ?
+        WHERE id = ? AND booked_at IS NULL AND starts_at > ?');
+    $update->execute([ca_now(), $mode, ca_encrypt($client), ca_email_hash((string) $client['email']), $id, ca_slot_deadline()]);
+    if ($update->rowCount() !== 1) {
+        return false;
+    }
+    ca_event($pdo, 'web', 'booking.created', null, ca_slot_when_short($pdo, $id));
+    return true;
+}
+
+/** "12. 1. 2027 10:00" of a slot for the activity log (a time is not personal data). */
+function ca_slot_when_short(PDO $pdo, int $id): string
+{
+    $query = $pdo->prepare('SELECT starts_at FROM ca_slots WHERE id = ?');
+    $query->execute([$id]);
+    $start = $query->fetchColumn();
+    return $start ? 'termín ' . ca_local((string) $start) : '';
+}
+
+/** Cancels a booking: the slot is offered again (`$offerAgain`) or disappears. */
+function ca_slot_cancel(PDO $pdo, int $id, bool $offerAgain, string $actor): void
+{
+    $when = ca_slot_when_short($pdo, $id);
+    if ($offerAgain) {
+        $pdo->prepare('UPDATE ca_slots SET booked_at = NULL, booked_mode = NULL, client = NULL, email_hash = NULL, anonymized_at = NULL WHERE id = ?')->execute([$id]);
+    } else {
+        $pdo->prepare('DELETE FROM ca_slots WHERE id = ?')->execute([$id]);
+    }
+    ca_event($pdo, $actor, 'booking.cancelled', null, $when . ($offerAgain ? ', znova voľný' : ', zmazaný'));
+}
+
+/** Erases the client's data from a booking and keeps the rest (when, how long, which form). */
+function ca_slot_anonymize(PDO $pdo, int $id, string $actor): void
+{
+    $update = $pdo->prepare('UPDATE ca_slots SET client = NULL, email_hash = NULL, anonymized_at = ? WHERE id = ? AND booked_at IS NOT NULL AND anonymized_at IS NULL');
+    $update->execute([ca_now(), $id]);
+    if ($update->rowCount() === 1) {
+        ca_event($pdo, $actor, 'booking.anonymized', null, ca_slot_when_short($pdo, $id));
+    }
 }
 
 // ---- Price list --------------------------------------------------------------------------------
@@ -543,20 +751,29 @@ function ca_smtp_send(array $smtp, string $from, array $to, string $message): ?s
     return null;
 }
 
-/** E-mails the configured recipients. `$replyTo` must already be a validated address. */
-function ca_send_mail(string $subject, string $body, string $replyTo = ''): bool
+/** The addresses in `mail_to` that are valid: who receives orders, messages and bookings. */
+function ca_owner_addresses(): array
 {
-    $config = ca_config();
-    $to = array_values(array_filter((array) $config['mail_to'], function ($address) {
+    return array_values(array_filter((array) ca_config()['mail_to'], function ($address) {
         return (bool) filter_var($address, FILTER_VALIDATE_EMAIL);
     }));
+}
+
+/**
+ * E-mails the configured recipients, or the visitor `$visitor` (a booking confirmation, sent under the public
+ * sender name). `$replyTo` and `$visitor` must already be validated addresses.
+ */
+function ca_send_mail(string $subject, string $body, string $replyTo = '', ?string $visitor = null): bool
+{
+    $config = ca_config();
+    $to = $visitor !== null ? [$visitor] : ca_owner_addresses();
     if (!$to) {
         error_log('form.php: no valid recipient in mail_to');
         return false;
     }
     $smtp = is_array($config['smtp']) && !empty($config['smtp']['host']) ? $config['smtp'] : null;
     $from = $smtp ? $smtp['user'] : $config['mail_from'];
-    $fromHeader = ca_encode_header($config['mail_from_name']) . " <$from>";
+    $fromHeader = ca_encode_header($visitor !== null ? $config['mail_from_name_public'] : $config['mail_from_name']) . " <$from>";
     $subject = ca_one_line($subject, 150);
 
     if ($smtp) {

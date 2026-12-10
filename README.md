@@ -50,7 +50,7 @@ The Websupport builder stays only because it hosts the @coachingacademy.sk mailb
 
 Without configuration, forms fall back to opening the visitor's e-mail app. Copy `.env.example` to `.env` to switch them on:
 
-- `PUBLIC_FORM_ENDPOINT` is the form backend used by the book order, contact and withdrawal forms: `https://coachacademy.sk/form.php` (see below).
+- `PUBLIC_FORM_ENDPOINT` is the form backend used by the book order, contact, withdrawal and session booking forms: `https://coachacademy.sk/form.php` (see below).
 - `PUBLIC_STRIPE_BOOK_LINK` (not used for now) is a Stripe Payment Link. If set, the KOUČING buy buttons go to Stripe instead of the order form. In Stripe, enable shipping address collection and set the post-payment redirect to `https://coachingacademy.sk/kniha/dakujeme`.
 
 For the GitHub Pages build, set the same names as repository variables (Settings → Secrets and variables → Actions → Variables).
@@ -62,9 +62,10 @@ The site is static, so its forms post to PHP on the Websupport webhosting (servi
 
 | File | What it does |
 | --- | --- |
-| `form.php` | Receives the forms. Accepts only the origins listed at its top; honeypot and per-IP rate limit. |
-| `lib/app.php` | Shared code: settings, database, encryption, e-mail (SMTP), price list. |
-| `admin/` | Order administration at `https://coachacademy.sk/admin/` (sign-in, list, detail, statuses, CSV export, erasure). |
+| `form.php` | Receives the forms. Accepts only the origins in `CA_ALLOWED_ORIGINS` (`lib/app.php`); honeypot and per-IP rate limit. |
+| `slots.php` | Lists the free coaching-session slots for the booking page. Read-only, public, no client data. |
+| `lib/app.php` | Shared code: settings, database, encryption, e-mail (SMTP), price list, slots and bookings. |
+| `admin/` | Administration at `https://coachacademy.sk/admin/`: orders (sign-in, list, detail, statuses, CSV export, erasure) in `index.php`, coaching sessions ("Termíny") in `bookings.php`. |
 | `form-config.php` | Settings and secrets. Git-ignored; lives only on your computer and on the server. Template: `form-config.example.php`. |
 | `tools/setup.php` | Run locally (`php server/tools/setup.php`) to create the encryption key and set an admin name and password. |
 
@@ -73,6 +74,17 @@ The site is static, so its forms post to PHP on the Websupport webhosting (servi
 total the customer saw differs, or the price list cannot be loaded, the order is flagged for a manual check. The order is stored in
 MySQL, e-mailed to the addresses in `mail_to`, and the customer sees the order number. If the database is down the order still
 goes out by e-mail, so it is never lost. Contact and withdrawal messages are only e-mailed, never stored.
+
+**Booking a coaching session.** Dad offers free slots in the administration under "Termíny": a day, one or more start times,
+the length, the form (in person, online, or the client's choice) and an optional weekly repeat. The booking page `/rezervacia`
+(`src/components/BookingForm.tsx`) loads them from `slots.php`; the visitor picks one and the form posts to `form.php` with
+`_form=booking`. A single `UPDATE … WHERE booked_at IS NULL` takes the slot, so two people can never get the same one; the slower
+one is told and sees the list again. Dad gets an e-mail with a link to the booking, the client gets a confirmation (replies go to
+Dad). In the administration a booking can be cancelled (the slot is offered again or removed, with an optional e-mail to the
+client) and the client's data erased. A slot can be booked until `booking_min_hours` (24) before it starts, one e-mail address can
+hold `booking_max_per_email` (3) upcoming sessions, and the texts the client reads about each form are `booking_info`; all three
+live in `form-config.php`. A service page shows the "Rezervovať termín" button when its frontmatter has `booking: true`.
+Unlike an order, a booking needs the database: without it the page says the slots could not be loaded and points to e-mail.
 
 **Security and GDPR, by design.**
 
@@ -84,18 +96,23 @@ goes out by e-mail, so it is never lost. Contact and withdrawal messages are onl
 - Storage limitation: personal data is erased automatically `retention_months` (36) after an order was shipped and
   `retention_cancelled_months` (6) after it was cancelled. The anonymous rest (book, amount, dates) stays. An admin can erase a
   customer's data or a whole order at any time (right to erasure), search by e-mail and export to CSV (right of access).
+  A booking's client data is erased `retention_booking_months` (12) after the session, at once when the booking is cancelled,
+  and unused slots are dropped a day after they pass.
 - The activity log (sign-ins, exports, status changes, erasures) never contains customer data. Sign-in records are deleted after 12 months.
 - IP addresses are never stored, only keyed hashes for throttling, kept for minutes to a day.
 - `'mail_order_details' => false` in `form-config.php` makes the notification e-mail carry no personal data, only the order number and a link.
 - The GDPR page (`src/content/pravne/gdpr.md`) describes all of this. Keep the two in step when changing retention or recipients.
 
 **Setting it up on the server.** Create a MySQL database in Webadmin, fill in `db` in `form-config.php`, run
-`php server/tools/setup.php`, then upload the contents of `server/` to `coachacademy.sk/web/`. The tables are created on first use.
+`php server/tools/setup.php`, then upload the contents of `server/` to `coachacademy.sk/web/`. The tables are created on first use,
+and an older database layout upgrades itself on the first request after new code is uploaded. When a change touches both sides,
+upload `server/` first and deploy the site second: the old site keeps working with the new server code, not the other way round.
 
 ## JavaScript budget
 
 Pages are static HTML by default. The mobile menu uses the native Popover API (no JS).
-React loads only on pages with `ContactForm` (contact, services, withdrawal) or `SpotifyEmbed` (podcast).
+React loads only on pages with `ContactForm` (contact, services, withdrawal), `BookOrderForm` (order), `BookingForm` (session booking)
+or `SpotifyEmbed` (podcast).
 
 ## Deployment
 

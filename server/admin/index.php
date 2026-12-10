@@ -1,6 +1,7 @@
 <?php
 /**
- * Order administration for coachingacademy.sk: the book orders stored by form.php.
+ * Administration for coachingacademy.sk: the book orders stored by form.php, and the coaching sessions
+ * (free slots and their bookings, in bookings.php).
  *
  * One file, no JavaScript. Pages are never cached, every change is a POST with a CSRF token,
  * sign-in attempts are limited per IP address, and customer data is decrypted only for display.
@@ -38,13 +39,13 @@ function page(string $title, string $body, ?string $user = null, int $status = 2
     header('Content-Type: text/html; charset=utf-8');
     $nav = '';
     if ($user !== null) {
-        $nav = '<nav class="nav"><a href="./">Objednávky</a><a href="?a=log">Záznam aktivít</a>'
+        $nav = '<nav class="nav"><a href="./">Objednávky</a><a href="?a=slots">Termíny</a><a href="?a=log">Záznam aktivít</a>'
             . '<form method="post" action="?a=logout">' . csrf_field() . '<button class="link">Odhlásiť (' . ca_e($user) . ')</button></form></nav>';
     }
     echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . ca_e($title) . ' – Coaching Academy</title>'
         . '<link rel="stylesheet" href="admin.css"></head><body>'
-        . '<header class="top"><a class="brand" href="./">Coaching Academy <span>objednávky</span></a>' . $nav . '</header>'
+        . '<header class="top"><a class="brand" href="./">Coaching Academy <span>administrácia</span></a>' . $nav . '</header>'
         . '<main>' . $body . '</main></body></html>';
     exit;
 }
@@ -118,8 +119,10 @@ try {
 if ($user === null) {
     $error = '';
     $status = 200;
-    // After signing in, go back to the order the e-mail link pointed to.
+    // After signing in, go back to the order or booking the e-mail link pointed to.
     $wanted = filter_var($_GET['id'] ?? ($_POST['id'] ?? ''), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $back = $isPost ? (is_string($_POST['back'] ?? null) ? $_POST['back'] : '') : $action;
+    $back = in_array($back, ['slot', 'slots'], true) ? $back : 'order';
     if ($isPost && $action === 'login') {
         if (ca_throttle_count($pdo, 'login', LOGIN_WINDOW_SECONDS) >= LOGIN_ATTEMPTS) {
             $error = 'Príliš veľa neúspešných pokusov. Skúste to znova o 15 minút.';
@@ -136,7 +139,7 @@ if ($user === null) {
                 $_SESSION['login_at'] = $_SESSION['seen_at'] = $now;
                 $_SESSION['csrf'] = bin2hex(random_bytes(32));
                 ca_event($pdo, $name, 'admin.login');
-                redirect($wanted ? '?a=order&id=' . $wanted : './');
+                redirect($back === 'slots' ? '?a=slots' : ($wanted ? '?a=' . $back . '&id=' . $wanted : './'));
             }
             ca_throttle_hit($pdo, 'login');
             ca_event($pdo, 'neznámy', 'admin.login_failed');
@@ -149,6 +152,7 @@ if ($user === null) {
         . ($error !== '' ? '<p class="alert" role="alert">' . ca_e($error) . '</p>' : '')
         . '<form method="post" action="?a=login" class="stack">' . csrf_field()
         . ($wanted ? '<input type="hidden" name="id" value="' . $wanted . '">' : '')
+        . '<input type="hidden" name="back" value="' . ca_e($back) . '">'
         . '<label>Meno<input name="user" autocomplete="username" required autofocus></label>'
         . '<label>Heslo<input name="password" type="password" autocomplete="current-password" required></label>'
         . '<button class="button">Prihlásiť sa</button></form></section>', null, $status);
@@ -236,6 +240,16 @@ if ($action === 'logout' && $isPost) {
     redirect('./');
 }
 
+// ---- Coaching sessions -------------------------------------------------------------------------
+
+// Every `?a=slot…` action is handled in bookings.php, which always ends the request itself.
+if (strncmp($action, 'slot', 4) === 0) {
+    require __DIR__ . '/bookings.php';
+    exit;
+}
+
+// ---- Orders: actions that change something (POST only) -----------------------------------------
+
 if (in_array($action, ['status', 'anonymize', 'delete'], true)) {
     if (!$isPost) {
         redirect('./');
@@ -298,6 +312,12 @@ function event_text(array $event): string
         'admin.logout' => 'Odhlásenie',
         'admin.login_failed' => 'Neúspešný pokus o prihlásenie',
         'admin.export' => 'Export do CSV',
+        'slot.added' => 'Pridané voľné termíny',
+        'slot.deleted' => 'Voľný termín zmazaný',
+        'booking.created' => 'Rezervácia prijatá z webu',
+        'booking.cancelled' => 'Rezervácia zrušená',
+        'booking.anonymized' => 'Osobné údaje z rezervácie vymazané',
+        'booking.mail_failed' => 'E-mail o rezervácii sa nepodarilo odoslať',
     ];
     return ($texts[$event['action']] ?? $event['action']) . ($event['detail'] !== null && $event['detail'] !== '' ? ': ' . $event['detail'] : '');
 }

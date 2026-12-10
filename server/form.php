@@ -1,6 +1,6 @@
 <?php
 /**
- * Form endpoint for coachingacademy.sk (book orders, contact, withdrawal).
+ * Form endpoint for coachingacademy.sk (book orders, coaching-session bookings, contact, withdrawal).
  *
  * The website itself is static (GitHub Pages), so its forms POST here. This file lives on the
  * Websupport webhosting (dalibus_1) under the domain coachacademy.sk. The site's PUBLIC_FORM_ENDPOINT
@@ -8,6 +8,8 @@
  *
  * - Book orders (`_form=order`) are priced from the website's price list, stored in the database with
  *   the customer's data encrypted, and e-mailed to Dad. They show up in the administration (admin/).
+ * - Session bookings (`_form=booking`) take one of the free slots that slots.php lists. The client's data is
+ *   stored encrypted with the slot, Dad gets an e-mail and the client a confirmation.
  * - Contact and withdrawal messages are only e-mailed.
  *
  * Settings live in form-config.php (see form-config.example.php), which stays on the server only.
@@ -17,14 +19,6 @@
 
 define('CA_APP', true);
 require __DIR__ . '/lib/app.php';
-
-// Pages allowed to submit (the live site, the GitHub Pages preview, local development).
-const ALLOWED_ORIGINS = [
-    'https://coachingacademy.sk',
-    'https://www.coachingacademy.sk',
-    'https://bonderukk.github.io',
-    'http://localhost:4321',
-];
 
 // At most this many submissions per visitor IP within the window (spam brake).
 const RATE_LIMIT = 5;
@@ -76,13 +70,8 @@ $footer = "\n\n--\nOdoslané z webu coachingacademy.sk " . date('j. n. Y H:i')
 
 // ---- Who may call us ---------------------------------------------------------------------------
 
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (in_array($origin, ALLOWED_ORIGINS, true)) {
-    header('Access-Control-Allow-Origin: ' . $origin);
-    header('Vary: Origin');
-    header('Access-Control-Allow-Methods: POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Accept, Content-Type');
-}
+// Only our own pages may submit (the list is CA_ALLOWED_ORIGINS in lib/app.php).
+$fromOurSite = ca_cors('POST, OPTIONS');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     http_response_code(204);
@@ -91,7 +80,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     respond(405, ['ok' => false, 'error' => 'method']);
 }
-if (!in_array($origin, ALLOWED_ORIGINS, true)) {
+if (!$fromOurSite) {
     respond(403, ['ok' => false, 'error' => 'origin']);
 }
 
@@ -124,6 +113,109 @@ foreach (glob(sys_get_temp_dir() . '/ca-form-*') ?: [] as $stale) {
 $visitorEmail = ca_one_line(posted('email'), 254);
 if (!filter_var($visitorEmail, FILTER_VALIDATE_EMAIL)) {
     respond(422, ['ok' => false, 'error' => 'invalid', 'field' => 'email']);
+}
+
+// ---- Coaching session booking ------------------------------------------------------------------
+
+if (posted('_form') === 'booking') {
+    $client = [
+        'name' => ca_one_line(posted('meno'), 120),
+        'email' => $visitorEmail,
+        'phone' => ca_one_line(posted('telefon'), 40),
+        'note' => ca_text(posted('poznamka'), 2000),
+    ];
+    // The phone is required here: a session can change at short notice.
+    foreach (['name' => 'meno', 'phone' => 'telefon'] as $key => $field) {
+        if ($client[$key] === '') {
+            respond(422, ['ok' => false, 'error' => 'invalid', 'field' => $field]);
+        }
+    }
+    if (posted('suhlas') === '') {
+        respond(422, ['ok' => false, 'error' => 'invalid', 'field' => 'suhlas']);
+    }
+
+    // The slots live in the database: without it (or without the encryption key) nothing can be booked.
+    $pdo = null;
+    try {
+        $pdo = ca_db();
+    } catch (Throwable $e) {
+        error_log('form.php: booking: ' . $e->getMessage());
+    }
+    if (!$pdo || ca_key() === null) {
+        respond(503, ['ok' => false, 'error' => 'unavailable']);
+    }
+
+    try {
+        $slot = ca_slot_load($pdo, posted('_termin'));
+        if ($slot === null || $slot['booked_at'] !== null || $slot['starts_at'] <= ca_slot_deadline()) {
+            respond(409, ['ok' => false, 'error' => 'taken']);
+        }
+        // The slot decides the form of the session; only an open slot lets the client choose.
+        $mode = $slot['mode'] === 'both' ? posted('_forma') : $slot['mode'];
+        if (!in_array($mode, ['osobne', 'online'], true)) {
+            respond(422, ['ok' => false, 'error' => 'invalid', 'field' => 'forma']);
+        }
+        if (ca_slot_count_for($pdo, $visitorEmail) >= max(1, (int) ca_config()['booking_max_per_email'])) {
+            respond(409, ['ok' => false, 'error' => 'limit']);
+        }
+        if (!ca_slot_book($pdo, $slot['id'], $mode, $client)) {
+            respond(409, ['ok' => false, 'error' => 'taken']);
+        }
+    } catch (Throwable $e) {
+        error_log('form.php: booking not stored: ' . $e->getMessage());
+        respond(500, ['ok' => false, 'error' => 'server']);
+    }
+
+    $config = ca_config();
+    $when = ca_slot_when($slot['starts_at'], $slot['minutes']);
+    $withDetails = !empty($config['mail_order_details']);
+
+    // To Dad: the booking, with the client's data unless mail_order_details is off.
+    $lines = [
+        'Nová rezervácia termínu koučingu z webu coachingacademy.sk',
+        '',
+        'Termín: ' . $when . ' (' . $slot['minutes'] . ' min)',
+        'Forma: ' . $mode,
+        '',
+    ];
+    if ($withDetails) {
+        array_push(
+            $lines,
+            'Meno a priezvisko: ' . $client['name'],
+            'E-mail: ' . $client['email'],
+            'Telefón: ' . $client['phone'],
+            $client['note'] !== '' ? "Poznámka:\n" . $client['note'] : null,
+            ''
+        );
+    }
+    $lines[] = ($withDetails ? 'Rezervácia v administrácii: ' : 'Údaje klienta nájdete v administrácii: ')
+        . rtrim((string) $config['admin_url'], '/') . '/?a=slot&id=' . $slot['id'];
+    $body = implode("\n", array_filter($lines, function ($line) { return $line !== null; }))
+        . ($withDetails ? $footer : "\n\n--\nOdoslané z webu coachingacademy.sk " . date('j. n. Y H:i') . "\n");
+    $subject = 'Rezervácia termínu: ' . ca_local($slot['starts_at'], 'j. n. Y H:i') . ($withDetails ? ' – ' . $client['name'] : '');
+    $sent = ca_send_mail($subject, $body, $withDetails ? $visitorEmail : '');
+
+    // To the client: the confirmation. Replies go to Dad.
+    $info = is_array($config['booking_info']) ? $config['booking_info'] : [];
+    $owners = ca_owner_addresses();
+    $confirmation = "Dobrý deň,\n\nďakujeme za rezerváciu. Váš termín koučingu je potvrdený.\n\n"
+        . 'Termín: ' . $when . "\n"
+        . 'Forma: ' . (isset($info[$mode]) ? $info[$mode] : $mode) . "\n\n"
+        . "Ak potrebujete termín zmeniť alebo zrušiť, odpovedzte prosím na tento e-mail.\n\n"
+        . "Tešíme sa na stretnutie.\n\n" . $config['mail_from_name_public'] . "\n" . $config['site_url'] . "\n";
+    $confirmed = ca_send_mail('Potvrdenie rezervácie: koučing ' . $when, $confirmation, $owners ? $owners[0] : '', $visitorEmail);
+
+    try {
+        if (!$sent) {
+            ca_event($pdo, 'web', 'booking.mail_failed', null, 'termín ' . ca_local($slot['starts_at']));
+        }
+        ca_retention($pdo);
+    } catch (Throwable $e) {
+        error_log('form.php: ' . $e->getMessage());
+    }
+    $recent[] = $now;
+    @file_put_contents($rateFile, implode(',', $recent), LOCK_EX);
+    respond(200, ['ok' => true, 'when' => $when, 'mode' => $mode, 'confirmed' => $confirmed]);
 }
 
 // ---- Book order --------------------------------------------------------------------------------

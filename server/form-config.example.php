@@ -21,5 +21,20 @@ return [
     // 'retention_months' => 36,
     // 'retention_cancelled_months' => 6,
 
+    // ---- Coaching sessions booked on the website (/rezervacia). All optional, these are the defaults. ----
+    // A free slot can be booked until this many hours before it starts.
+    // 'booking_min_hours' => 24,
+    // How many upcoming sessions one e-mail address may hold at a time.
+    // 'booking_max_per_email' => 3,
+    // What the client reads on the website and in the confirmation e-mail, by the form of the session.
+    // 'booking_info' => [
+    //     'osobne' => 'Osobne v Bratislave. Presné miesto stretnutia vám potvrdíme e-mailom.',
+    //     'online' => 'Online. Odkaz na pripojenie vám pošleme e-mailom pred stretnutím.',
+    // ],
+    // Sender name on the e-mails clients receive (confirmation, cancellation).
+    // 'mail_from_name_public' => 'Coaching Academy',
+    // Personal data in a booking is erased this many months after the session.
+    // 'retention_booking_months' => 12,
+
     // The encryption key and the administrators are added below by:  php server/tools/setup.php
 ];

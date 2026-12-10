@@ -73,6 +73,7 @@ export const nav: NavItem[] = [
       { label: 'Párový koučing a poradenstvo', href: '/sluzby/parovy-koucing' },
       { label: 'Workshop: Vzťahy – Partnering', href: '/sluzby/vztahy-partnering' },
       { label: 'Authentic Leadership', href: '/sluzby/leadership' },
+      { label: 'Rezervácia termínu koučingu', href: '/rezervacia' },
     ],
   },
   {

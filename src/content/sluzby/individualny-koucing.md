@@ -8,6 +8,7 @@ image: ../../assets/people/dalibor-mcc.jpg
 imageAlt: Dalibor Bednařík, kouč s certifikáciou ICF Master Certified Coach (MCC)
 imagePosition: top
 cta: Objednať koučing
+booking: true
 ---
 
 ## O službe

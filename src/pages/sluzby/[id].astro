@@ -5,8 +5,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
 import ContactForm from '../../components/ContactForm';
+import Icon from '../../components/Icon.astro';
 import { site } from '../../config/site';
 import { breadcrumbs, service as serviceSchema } from '../../lib/schema';
+import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
   const services = await getCollection('sluzby');
@@ -26,7 +28,16 @@ const others = all.filter((s) => s.id !== service.id).slice(0, 3);
   jsonLd={[serviceSchema(service), breadcrumbs([{ name: 'Služby', path: '/sluzby' }, { name: data.title, path: `/sluzby/${service.id}` }])]}
 >
   <PageHero eyebrow={data.eyebrow} title={data.title} lead={data.summary} breadcrumbs={[{ label: 'Služby', href: '/sluzby' }, { label: data.title }]}>
-    <a href="#formular" class="btn-primary mt-8">{data.cta}</a>
+    {
+      data.booking ? (
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={url('/rezervacia')} class="btn-primary"><Icon name="calendar" class="size-4" />Rezervovať termín</a>
+          <a href="#formular" class="btn-secondary">{data.cta}</a>
+        </div>
+      ) : (
+        <a href="#formular" class="btn-primary mt-8">{data.cta}</a>
+      )
+    }
   </PageHero>
 
   <section class="section">
@@ -51,7 +62,10 @@ const others = all.filter((s) => s.id !== service.id).slice(0, 3);
     <div class="container-page max-w-3xl">
       <p class="eyebrow">Otázka alebo objednávka</p>
       <h2 id="formular-nadpis" class="mt-3 text-4xl font-semibold">{data.cta}</h2>
-      <p class="mt-3 text-lg text-muted">Napíšte nám pár slov o tom, čo riešite. Ozveme sa a dohodneme ďalší postup.</p>
+      <p class="mt-3 text-lg text-muted">
+        Napíšte nám pár slov o tom, čo riešite. Ozveme sa a dohodneme ďalší postup.
+        {data.booking && <>Voľný termín si môžete aj <a href={url('/rezervacia')} class="font-semibold text-brand-900 underline">rezervovať priamo online</a>.</>}
+      </p>
       <div class="mt-10">
         <ContactForm client:visible endpoint={site.formEndpoint} email={site.email} topics={all.map((s) => s.data.title)} defaultTopic={data.title} />
       </div>
