@@ -31,6 +31,8 @@ const vycviky = defineCollection({
       // Google Form for sign-ups (answers land in dad's spreadsheet). Without it, "Prihlásiť sa" opens the contact form.
       signupUrl: z.url().optional(),
       lecturers: z.array(z.string()).default(['Dalibor Bednařík']),
+      // Organisation the course is run with: its logo sits in the page hero and links to the course on its site.
+      partner: z.object({ name: z.string(), logo: image(), url: z.url() }).optional(),
     }),
 });
 

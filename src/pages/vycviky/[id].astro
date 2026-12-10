@@ -63,6 +63,20 @@ const lecturerBios: Record<string, { photo: ImageMetadata; bio: string }> = {
       {data.schedules.length > 0 && <a href="#terminy" class="btn-secondary"><Icon name="calendar" class="size-4" />Termíny</a>}
     </div>
     {
+      data.partner && (
+        <a
+          href={data.partner.url}
+          target="_blank"
+          rel="noopener"
+          title="Výcvik na stránke partnera"
+          class="group mt-9 inline-flex flex-wrap items-center gap-x-4 gap-y-2"
+        >
+          <span class="text-sm text-muted">V spolupráci s</span>
+          <Image src={data.partner.logo} alt={data.partner.name} width={440} class="h-12 w-auto opacity-80 transition-opacity duration-200 group-hover:opacity-100 md:h-14" />
+        </a>
+      )
+    }
+    {
       data.badge ? (
         <Image slot="aside" src={data.badge} alt={`Odznak ${data.title}`} width={240} height={240} class="hidden size-52 object-contain md:block" priority />
       ) : (

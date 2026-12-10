@@ -23,12 +23,16 @@ priceFrom: 2690
 lecturers:
   - Helena Bednařík Ballová
   - Dalibor Bednařík
-startDate: 2027-04-04
+partner:
+  name: iSPAK – Inštitút systemickej práce a konštelácií
+  logo: ../../assets/partners/ispak.png
+  url: https://ispak.sk/systkouc
+startDate: 2027-04-07
 schedules:
   - title: Beh apríl – november 2027
     items:
       - name: Modul I.
-        date: 4. apríl a 12. máj 2027 (9:30 – 17:00)
+        date: 7. apríl a 12. máj 2027 (9:30 – 17:00)
       - name: Modul II.
         date: 15. – 16. jún 2027 (9:30 – 17:00), 29. júl 2027 online (18:00 – 20:00)
       - name: Modul III.
