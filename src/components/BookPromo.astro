@@ -43,7 +43,9 @@ import { book, formatPrice } from '../config/site';
             O knihe <Icon name="arrow-right" class="size-4" />
           </a>
         </div>
-        <p class="mt-4 text-sm text-brand-200">{formatPrice(book.price)} + poštovné {formatPrice(book.shipping)}</p>
+        <p class="mt-4 text-sm text-brand-200">
+          {book.variants.map((variant) => `${variant.label} ${formatPrice(variant.price)}`).join(' · ')} · poštovné {formatPrice(book.shipping)}
+        </p>
       </div>
     </div>
   </div>

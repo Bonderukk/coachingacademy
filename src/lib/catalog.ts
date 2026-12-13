@@ -36,7 +36,7 @@ export async function getOrderCatalog(): Promise<{ shipping: number; delivery: D
       { id: 'osobne', label: 'Osobný odber', price: 0, address: false, note: 'Miesto a čas odovzdania si dohodneme e-mailom.' },
     ],
     products: [
-      { id: 'koucing', title: book.title, variants: [{ label: 'Tlačená kniha', price: book.price, digital: false }] },
+      { id: 'koucing', title: book.title, variants: book.variants.map((variant) => ({ ...variant })) },
       ...ispak.map((entry) => ({
         id: entry.id,
         title: entry.data.title,

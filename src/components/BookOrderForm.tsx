@@ -8,6 +8,9 @@ interface Props {
   /** Form backend URL (server/form.php). Without it the order opens the visitor's e-mail app instead. */
   endpoint?: string;
   email: string;
+  /** Who the customer pays and to which account; shown in the summary and after the order was sent. */
+  payee: string;
+  iban: string;
   products: OrderProduct[];
   /** Delivery choices for printed books; the first one is preselected. */
   delivery: DeliveryOption[];
@@ -20,7 +23,7 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
 const eur = (amount: number) =>
   new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(amount);
 
-export default function BookOrderForm({ endpoint, email, products, delivery, notes = {} }: Props) {
+export default function BookOrderForm({ endpoint, email, payee, iban, products, delivery, notes = {} }: Props) {
   const options = products.flatMap((p) =>
     p.variants.map((v, i) => ({
       value: `${p.id}:${i}`,
@@ -37,6 +40,8 @@ export default function BookOrderForm({ endpoint, email, products, delivery, not
   const [deliveryId, setDeliveryId] = useState(delivery[0].id);
   const [sentTo, setSentTo] = useState('');
   const [orderNumber, setOrderNumber] = useState('');
+  /** What the sent order comes to and how it gets to the customer, kept for the payment instructions shown afterwards. */
+  const [placed, setPlaced] = useState({ total: 0, digital: false, pickup: false });
 
   // Pre-select the book from links like /objednavka?kniha=koucing or ?kniha=organizacia-ako-zivy-system&variant=1
   useEffect(() => {
@@ -77,6 +82,7 @@ export default function BookOrderForm({ endpoint, email, products, delivery, not
       const reply = await res.json().catch(() => ({}));
       setOrderNumber(typeof reply.order === 'string' ? reply.order : '');
       setSentTo(String(data.get('email') ?? ''));
+      setPlaced({ total, digital: item.digital, pickup: !item.digital && !chosen.address });
       form.reset();
       setStatus('sent');
       track('objednavka_odoslana', { kniha: item.name, pocet: count, value: total, currency: 'EUR' });
@@ -96,8 +102,27 @@ export default function BookOrderForm({ endpoint, email, products, delivery, not
             Číslo objednávky: <strong>{orderNumber}</strong>
           </p>
         )}
+        <p className="mx-auto mt-4 max-w-lg text-muted">Objednávku prosím uhraďte prevodom na účet:</p>
+        <dl className="mx-auto mt-4 grid max-w-md grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 rounded-2xl bg-sand-100/70 p-5 text-left text-[15px]">
+          <dt className="text-muted">Suma</dt>
+          <dd className="font-semibold text-brand-950">{eur(placed.total)}</dd>
+          <dt className="text-muted">Príjemca</dt>
+          <dd className="text-brand-950">{payee}</dd>
+          <dt className="text-muted">IBAN</dt>
+          <dd className="font-semibold text-brand-950">{iban}</dd>
+          {orderNumber && (
+            <>
+              <dt className="text-muted">Variabilný symbol</dt>
+              <dd className="font-semibold text-brand-950">{orderNumber}</dd>
+            </>
+          )}
+        </dl>
         <p className="mx-auto mt-4 max-w-lg text-muted">
-          Potvrdenie objednávky a údaje na platbu prevodom vám pošleme do 2 pracovných dní na {sentTo || 'váš e-mail'}.
+          {placed.digital
+            ? `Po prijatí platby vám PDF pošleme e-mailom na ${sentTo || 'vašu adresu'}.`
+            : placed.pickup
+              ? 'Po prijatí platby sa vám ozveme e-mailom a dohodneme osobný odber. PDF verziu posielame e-mailom.'
+              : 'Po prijatí platby vám knihu pošleme poštou. PDF verziu posielame e-mailom.'}
           {notes[item.productId] && ` ${notes[item.productId]}`}
         </p>
         <a href={url('/knihy')} className="btn-secondary mt-8">Späť na knihy</a>
@@ -234,7 +259,9 @@ export default function BookOrderForm({ endpoint, email, products, delivery, not
           </div>
         </dl>
         <input type="hidden" name="cena_spolu" value={eur(total)} />
-        <p className="mt-3 text-sm text-muted">Platba prevodom. Údaje na platbu vám pošleme e-mailom spolu s potvrdením objednávky.</p>
+        <p className="mt-3 text-sm text-muted">
+          Platba prevodom na účet {payee}, IBAN: <span className="whitespace-nowrap">{iban}</span>.
+        </p>
       </div>
 
       <label className="flex items-start gap-3 text-sm text-muted sm:col-span-2">

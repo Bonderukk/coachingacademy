@@ -1,5 +1,5 @@
 ---
-import { book, formatPrice } from '../config/site';
+import { book } from '../config/site';
 import { url } from '../lib/url';
 
 interface Props {
@@ -8,8 +8,8 @@ interface Props {
 }
 
 const { variant = 'primary', class: className } = Astro.props;
-const total = book.price + book.shipping;
-const label = `${book.preorder ? 'Predobjednať' : 'Kúpiť'} knihu – ${formatPrice(total)}`;
+// No price on the button: the book comes in several formats, the order form lists them.
+const label = book.preorder ? 'Predobjednať knihu' : 'Kúpiť knihu';
 
 // Stripe Payment Link if configured, otherwise our own order form (payment by bank transfer).
 const href = book.stripeLink || url('/objednavka?kniha=koucing');

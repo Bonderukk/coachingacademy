@@ -1,6 +1,6 @@
 ---
 // Book order form for KOUČING and the iSPAK books. The order goes to server/form.php, which stores it for the
-// administration and e-mails it; payment is by bank transfer.
+// administration and e-mails it; the customer pays by bank transfer to the account shown here (site.company.iban).
 // Links preselect the book: /objednavka?kniha=koucing, /objednavka?kniha=<id from src/content/knihy>&variant=<index>
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
@@ -18,7 +18,7 @@ const notes: Record<string, string> = book.preorder ? { koucing: `Kniha ${book.s
   <PageHero
     eyebrow="Knihy"
     title="Objednávka knihy"
-    lead="Vyplňte formulár. Potvrdenie objednávky a údaje na platbu prevodom vám pošleme e-mailom."
+    lead="Vyplňte formulár a objednávku uhraďte prevodom na účet. Po prijatí platby vám knihu pošleme."
     breadcrumbs={[{ label: 'Knihy', href: '/knihy' }, { label: 'Objednávka' }]}
   />
 
@@ -26,7 +26,16 @@ const notes: Record<string, string> = book.preorder ? { koucing: `Kniha ${book.s
     <div class="container-page grid grid-cols-1 gap-14 lg:grid-cols-[1fr_340px]">
       <div>
         <h2 class="sr-only">Objednávkový formulár</h2>
-        <BookOrderForm client:load endpoint={site.formEndpoint} email={site.email} products={products} delivery={delivery} notes={notes} />
+        <BookOrderForm
+          client:load
+          endpoint={site.formEndpoint}
+          email={site.email}
+          payee={site.company.name}
+          iban={site.company.iban}
+          products={products}
+          delivery={delivery}
+          notes={notes}
+        />
       </div>
 
       <aside class="space-y-4" aria-label="Ako prebieha objednávka">
@@ -34,8 +43,11 @@ const notes: Record<string, string> = book.preorder ? { koucing: `Kniha ${book.s
           <h2 class="font-serif text-xl font-semibold">Ako to prebieha</h2>
           <ol class="mt-4 space-y-3 text-[15px] text-muted">
             <li class="flex gap-3"><span class="font-semibold text-brand-900">1.</span>Odošlete objednávku cez formulár.</li>
-            <li class="flex gap-3"><span class="font-semibold text-brand-900">2.</span>Do 2 pracovných dní vám e-mailom pošleme potvrdenie a údaje na platbu.</li>
-            <li class="flex gap-3"><span class="font-semibold text-brand-900">3.</span>Po prijatí platby vám knihu pošleme poštou alebo si ju vyzdvihnete osobne. PDF verziu posielame e-mailom.</li>
+            <li class="flex gap-3">
+              <span class="font-semibold text-brand-900">2.</span>
+              <span>Uhradíte platbu na účet {site.company.name}, IBAN: <span class="font-semibold whitespace-nowrap text-brand-950">{site.company.iban}</span></span>
+            </li>
+            <li class="flex gap-3"><span class="font-semibold text-brand-900">3.</span>Po prijatí platby vám knihu pošleme poštou. PDF verziu posielame e-mailom.</li>
           </ol>
         </div>
         <div class="card flex items-start gap-4 p-6">

@@ -12,7 +12,7 @@ import { book, formatPrice } from '../config/site';
 import { bookProduct, breadcrumbs } from '../lib/schema';
 
 const description =
-  'Kniha KOUČING od Dalibora Bednaříka – praktický a zážitkový sprievodca koučovaním. Princíp polarít, GROW model a situácie z 22 rokov praxe. Predpredaj za 20 €.';
+  'Kniha KOUČING od Dalibora Bednaříka – praktický a zážitkový sprievodca koučovaním. Princíp polarít, GROW model a situácie z 22 rokov praxe. Tlačená za 25 €, PDF za 15 €.';
 
 const moreBooks = (await getCollection('knihy')).sort((a, b) => a.data.order - b.data.order);
 const ogImage = await getImage({ src: bookImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
@@ -95,18 +95,33 @@ const readers = [
           situáciami z koučovacej praxe.
         </p>
 
-        <div class="card mt-8 p-6">
-          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span class="font-serif text-4xl font-semibold text-brand-950">{formatPrice(book.price + book.shipping)}</span>
-            <span class="text-muted">vrátane poštovného na Slovensku</span>
-          </div>
-          <p class="mt-1 text-sm text-muted">Kniha {formatPrice(book.price)} + doprava {formatPrice(book.shipping)}. Pri osobnom odbere {formatPrice(book.price)}.</p>
-          <BuyBookButton class="mt-5 w-full sm:w-auto" />
-          <ul class="mt-5 space-y-2 text-[15px] text-muted">
-            <li class="flex gap-2.5">
-              <Icon name="check" class="mt-0.5 size-5 shrink-0 text-brand-700" />
-              {book.stripeLink ? 'Zaplatíte bezpečne kartou, Apple Pay alebo Google Pay' : 'Objednávku a platobné údaje vám potvrdíme e-mailom'}
-            </li>
+        <!-- Same buy box as the iSPAK books (src/pages/knihy/[id].astro): one row per format. -->
+        <div class="card mt-8 p-5 sm:p-6">
+          <h2 class="font-serif text-2xl font-semibold">Objednať</h2>
+          <ul class="mt-3 divide-y divide-sand-200">
+            {
+              book.variants.map((variant, i) => (
+                <li class="flex items-center gap-2.5 py-3.5 sm:gap-3">
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-medium text-brand-950">{variant.label}</span>
+                    <span class="block text-sm text-muted">{variant.digital ? 'pošleme e-mailom' : `+ poštovné ${formatPrice(book.shipping)}`}</span>
+                  </span>
+                  <span class="flex shrink-0 items-center gap-2.5 sm:gap-4">
+                    <span class="font-serif text-xl font-semibold text-brand-950 sm:text-2xl">{formatPrice(variant.price)}</span>
+                    <a
+                      href={url(`/objednavka?kniha=koucing&variant=${i}`)}
+                      class="btn-primary px-4 py-2 sm:px-5 sm:py-2.5"
+                      aria-label={`Objednať: ${book.shortTitle} – ${variant.label}`}
+                    >
+                      Objednať
+                    </a>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="mt-3 space-y-2 text-[15px] text-muted">
+            <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-5 shrink-0 text-brand-700" />Platba prevodom na účet, knihu pošleme po prijatí platby</li>
             <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-5 shrink-0 text-brand-700" />Vydanie: {book.releaseLabel}</li>
           </ul>
         </div>

@@ -44,8 +44,9 @@ Frontmatter is validated by the schema in `src/content.config.ts`, so a typo in 
 ## Book sales and forms
 
 Books (KOUČING and the iSPAK books) are ordered through our own form at `/objednavka` (`src/components/BookOrderForm.tsx`).
-Payment is by bank transfer, as the VOP say: Dad replies to the customer with the payment details and uses the order number as the
-payment reference. Buy buttons link to `/objednavka?kniha=koucing` or `/objednavka?kniha=<book id>&variant=<index>` to preselect the book.
+Payment is by bank transfer: the order page shows the account (`site.company.iban` in `src/config/site.ts`), and after ordering the
+customer sees the amount, the account and the order number to use as the variable symbol. The KOUČING formats and prices are
+`book.variants` in the same file. Buy buttons link to `/objednavka?kniha=koucing` or `/objednavka?kniha=<book id>&variant=<index>` to preselect the book.
 The Websupport builder stays only because it hosts the @coachingacademy.sk mailboxes.
 
 Without configuration, forms fall back to opening the visitor's e-mail app. Copy `.env.example` to `.env` to switch them on:

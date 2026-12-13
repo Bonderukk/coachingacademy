@@ -15,6 +15,8 @@ export const site = {
     zip: '821 05',
     country: 'SK',
     register: 'Obchodný register Okresného súdu Bratislava I, oddiel Sro, vložka č. 42258/B',
+    // Bank account that book orders are paid to (shown on the order page).
+    iban: 'SK33 1100 0000 0026 2308 4289',
   },
   social: {
     facebook: 'https://www.facebook.com/dalibor.bednarik.9',
@@ -40,12 +42,20 @@ export const book = {
   title: 'KOUČING – Polarity pre šťastný život a úspech v práci',
   shortTitle: 'KOUČING',
   author: 'Dalibor Bednařík',
-  price: 20,
+  // Formats and prices in euros. Order links and the form endpoint address a format by its position
+  // (/objednavka?kniha=koucing&variant=1), so add new ones at the end.
+  variants: [
+    { label: 'Tlačená kniha', price: 25, digital: false },
+    { label: 'PDF verzia', price: 15, digital: true },
+    { label: 'Tlačená kniha + PDF', price: 35, digital: false },
+  ],
+  // Postage for an order sent by post (all printed books, the iSPAK ones too).
   shipping: 5,
   currency: 'EUR',
   releaseDate: '2026-11',
   releaseLabel: 'november 2026',
-  preorder: true,
+  // The pre-sale (20 €) ended in December 2026.
+  preorder: false,
   // Stripe Payment Link (dashboard → Payment links). Set its success URL to https://coachingacademy.sk/kniha/dakujeme
   stripeLink: import.meta.env.PUBLIC_STRIPE_BOOK_LINK as string | undefined,
 } as const;

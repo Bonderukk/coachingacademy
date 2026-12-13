@@ -101,15 +101,17 @@ export function bookProduct(imageUrl: string, description: string) {
     description,
     brand: { '@type': 'Brand', name: site.name },
     // TODO: add `isbn` once the book has one.
-    offers: {
+    // One offer per format, like the iSPAK books below.
+    offers: book.variants.map((variant) => ({
       '@type': 'Offer',
+      name: variant.label,
       url: abs('/kniha'),
-      price: book.price,
+      price: variant.price,
       priceCurrency: book.currency,
       availability: book.preorder ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
       seller: { '@id': organization['@id'] },
-      shippingDetails,
-    },
+      ...(!variant.digital && { shippingDetails }),
+    })),
   };
 }
 
