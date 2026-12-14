@@ -12,7 +12,7 @@ import { book, formatPrice } from '../config/site';
 import { bookProduct, breadcrumbs } from '../lib/schema';
 
 const description =
-  'Kniha KOUČING od Dalibora Bednaříka – praktický a zážitkový sprievodca koučovaním. Princíp polarít, GROW model a situácie z 22 rokov praxe. Tlačená za 25 €, PDF za 15 €.';
+  'Kniha KOUČING od Dalibora Bednaříka – praktický a zážitkový sprievodca koučovaním. Princíp polarít, GROW model a situácie z 22 rokov praxe. Tlačená za 20 €, PDF za 15 €.';
 
 const moreBooks = (await getCollection('knihy')).sort((a, b) => a.data.order - b.data.order);
 const ogImage = await getImage({ src: bookImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });

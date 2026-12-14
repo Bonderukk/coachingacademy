@@ -45,9 +45,9 @@ export const book = {
   // Formats and prices in euros. Order links and the form endpoint address a format by its position
   // (/objednavka?kniha=koucing&variant=1), so add new ones at the end.
   variants: [
-    { label: 'Tlačená kniha', price: 25, digital: false },
+    { label: 'Tlačená kniha', price: 20, digital: false },
     { label: 'PDF verzia', price: 15, digital: true },
-    { label: 'Tlačená kniha + PDF', price: 35, digital: false },
+    { label: 'Tlačená kniha + PDF', price: 30, digital: false },
   ],
   // Postage for an order sent by post (all printed books, the iSPAK ones too).
   shipping: 5,
