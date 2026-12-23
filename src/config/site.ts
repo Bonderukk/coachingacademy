@@ -45,15 +45,15 @@ export const book = {
   // Formats and prices in euros. Order links and the form endpoint address a format by its position
   // (/objednavka?kniha=koucing&variant=1), so add new ones at the end.
   variants: [
-    { label: 'Tlačená kniha', price: 20, digital: false },
+    { label: 'Tlačená kniha', price: 25, digital: false },
     { label: 'PDF verzia', price: 15, digital: true },
-    { label: 'Tlačená kniha + PDF', price: 30, digital: false },
+    { label: 'Tlačená kniha + PDF', price: 35, digital: false },
   ],
   // Postage for an order sent by post (all printed books, the iSPAK ones too).
   shipping: 5,
   currency: 'EUR',
-  releaseDate: '2026-11',
-  releaseLabel: 'november 2026',
+  releaseDate: '2026-12',
+  releaseLabel: 'december 2026',
   // The pre-sale (20 €) ended in December 2026.
   preorder: false,
   // Stripe Payment Link (dashboard → Payment links). Set its success URL to https://coachingacademy.sk/kniha/dakujeme
